@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* ----------------------------------------------------------------
+     Brand palette — sampled from the reference designs
+  ---------------------------------------------------------------- */
+  --page-bg: #d4a0a5; /* dusty rose, outer background */
+  --surface: #fbf8f0; /* warm cream, hero card */
+  --surface-2: #ffffff; /* menu section background */
+  --brand-maroon: #7a1f24; /* hero headline, logo, nav text */
+  --brand-brown: #4a1414; /* menu headings, category labels, badges */
+  --accent: #fdb63f; /* amber: CTA button, sticker badge */
+  --accent-dark: #d9a030; /* gold: "ORDER ->" links */
+  --text-dark: #2a1212; /* body text */
+
+  /* Typography */
+  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-poster: 'Anton', 'League Gothic', 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'Manrope', 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Ink — warm neutrals derived from --text-dark */
+  --ink-950: #2a1212;
+  --ink-900: #3b2222;
+  --ink-800: #4e3232;
+  --ink-700: #664747;
+  --ink-600: #7a5b5b;
+  --ink-500: #8e7272;
+  --ink-400: #a98f8f;
+  --ink-300: #c4aeae;
+
+  /* Surfaces */
+  --cream-50: #fdfbf6;
+  --cream-100: #fbf8f0;
+  --cream-200: #f4efe3;
+  --cream-300: #e9e1d2;
+  --white: #ffffff;
+  --line: #efe7d9;
+  --line-strong: #ded3bf;
+
+  /* Brand — maroon scale */
+  --brand-950: #2a1212;
+  --brand-900: #4a1414;
+  --brand-800: #5e1719;
+  --brand-700: #7a1f24;
+  --brand-600: #8f2a2c;
+  --brand-500: #a63a3c;
+  --brand-400: #c0605f;
+  --brand-300: #d89895;
+  --brand-100: #f6e4e1;
+  --brand-50: #fdf4f2;
+
+  /* Accent — amber & gold scale */
+  --accent-700: #a8761a;
+  --accent-600: #d9a030;
+  --accent-500: #fdb63f;
+  --accent-400: #fdc766;
+  --accent-200: #fbe3b4;
+  --accent-100: #fdf1da;
+  --accent-50: #fffaf0;
+
+  /* Poster palette — display type, gold calls to action, blush backdrops */
+  --poster-ink: #7a1f24;
+  --poster-ink-soft: #5e1719;
+  --gold-700: #a8761a;
+  --gold-600: #d9a030;
+  --gold-500: #fdb63f;
+  --gold-400: #fdc766;
+  --gold-200: #fbe3b4;
+  --gold-100: #fdf1da;
+  --blush-700: #b87f84;
+  --blush-500: #d4a0a5;
+  --blush-300: #e3bec1;
+  --blush-100: #f6e7e7;
+
+  /* Page backdrop behind the rounded content card */
+  --backdrop:
+    radial-gradient(120% 90% at 50% 8%, rgba(255, 255, 255, 0.24), transparent 58%),
+    linear-gradient(180deg, #d9a9ad 0%, var(--page-bg) 45%, #c48f94 100%);
+
+  /* Status tones */
+  --tone-amber: #9a650c;
+  --tone-amber-bg: #fbf1dc;
+  --tone-blue: #2e5fa8;
+  --tone-blue-bg: #e9f0fb;
+  --tone-violet: #7147aa;
+  --tone-violet-bg: #f1eafa;
+  --tone-teal: #0d7771;
+  --tone-teal-bg: #e2f4f1;
+  --tone-green: #2b7448;
+  --tone-green-bg: #e6f3ea;
+  --tone-red: #ab3838;
+  --tone-red-bg: #fbeaea;
+
+  /* Shape & elevation */
+  --radius-xs: 7px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+  --radius-card: 64px;
+
+  --shadow-xs: 0 1px 2px rgba(42, 18, 18, 0.06);
+  --shadow-sm: 0 2px 8px -2px rgba(42, 18, 18, 0.12);
+  --shadow-md: 0 16px 36px -20px rgba(42, 18, 18, 0.32);
+  --shadow-lg: 0 36px 72px -32px rgba(42, 18, 18, 0.4);
+
+  /* Soft elliptical ground shadow used under floating food cutouts */
+  --ground-shadow: rgba(0, 0, 0, 0.25);
+
+  /* Layout */
+  --container: 1180px;
+  --container-poster: 860px;
+  --header-height: 74px;
+  --transition: 180ms ease;
+}
