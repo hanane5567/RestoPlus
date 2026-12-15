@@ -77,14 +77,14 @@ function AppRoutes() {
 export default function App() {
   return (
     <ToastProvider>
-      <DataProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <DataProvider>
           <CartProvider>
             <ScrollToTop />
             <AppRoutes />
           </CartProvider>
-        </AuthProvider>
-      </DataProvider>
+        </DataProvider>
+      </AuthProvider>
     </ToastProvider>
   )
 }

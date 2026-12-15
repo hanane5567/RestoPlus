@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -12,7 +11,6 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import { useData } from '../../context/DataContext'
 import { usePageTitle } from '../../hooks/usePageTitle'
-import { computeStatistics } from '../../services/statisticsService'
 import { formatCurrency, formatDate, greeting } from '../../utils/format'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -25,9 +23,8 @@ import { AdminOrdersList } from '../../components/orders/AdminOrdersList'
 export function AdminDashboardPage() {
   usePageTitle('Admin dashboard')
   const { user } = useAuth()
-  const { products, categories, orders, loading, error, refresh } = useData()
+  const { products, categories, statistics: stats, loading, error, refresh } = useData()
 
-  const stats = useMemo(() => computeStatistics(orders), [orders])
   const firstName = user.name.split(' ')[0]
 
   return (
