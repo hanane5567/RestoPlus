@@ -1,3 +1,16 @@
 node_modules/
 dist/
 .DS_Store
+.env
+.env.*
+!.env.example
+backend/data/
+*.sqlite*
+*.db*
+*.log
+*.tmp
+*.pem
+*.key
+RestoPlus_Rapport_Final_IL.pdf
+test-results/
+playwright-report/

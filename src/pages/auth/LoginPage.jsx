@@ -13,13 +13,13 @@ const DEMO_ACCOUNTS = [
   {
     role: 'Client',
     email: 'client@restoplus.com',
-    password: 'client123',
+    password: import.meta.env.DEV ? 'client123' : '',
     icon: UserRound,
   },
   {
     role: 'Administrator',
     email: 'admin@restoplus.com',
-    password: 'admin123',
+    password: import.meta.env.DEV ? 'admin123' : '',
     icon: ShieldCheck,
   },
 ]
@@ -65,7 +65,7 @@ export function LoginPage() {
       const user = await login({ email: form.email, password: form.password })
       toast.success(`Welcome back, ${user.name.split(' ')[0]}!`)
       const safeRedirect =
-        redirect && redirect.startsWith('/') && !redirect.startsWith('//')
+        redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !/[\\\x00-\x1f]/.test(redirect)
           ? redirect
           : null
       if (user.role === 'admin') {

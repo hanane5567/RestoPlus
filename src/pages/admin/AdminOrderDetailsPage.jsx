@@ -48,7 +48,7 @@ export function AdminOrderDetailsPage() {
   const applyUpdate = async (nextStatus) => {
     setUpdating(nextStatus)
     try {
-      await updateOrderStatus(order.id, nextStatus)
+      await updateOrderStatus(order.id, nextStatus, order.status)
       toast.success(
         `Order ${order.reference} marked as ${ORDER_STATUS_META[nextStatus].label.toLowerCase()}.`,
       )

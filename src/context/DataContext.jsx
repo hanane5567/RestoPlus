@@ -4,12 +4,17 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
-import { subscribe } from '../services/database'
+import { subscribe } from '../services/api'
+import { useAuth } from './AuthContext'
+import { useToast } from './ToastContext'
+import { getCart } from '../services/cartService'
+import { getStatistics } from '../services/statisticsService'
 import { listCategories } from '../services/categoryService'
 import { listProducts } from '../services/productService'
-import { listAllOrders } from '../services/orderService'
+import { listAllOrders, listMyOrders } from '../services/orderService'
 
 const DataContext = createContext(null)
 
@@ -17,37 +22,61 @@ const initialState = {
   products: [],
   categories: [],
   orders: [],
+  cart: { items: [], count: 0, subtotal: 0, hasUnavailable: false },
+  statistics: {},
   loading: true,
   error: null,
 }
 
 export function DataProvider({ children }) {
-  const [state, setState] = useState(initialState)
+  const { user, isAdmin, isClient } = useAuth()
+  const owner = user?.id
+  const toast = useToast()
+  const [snapshot, setState] = useState(initialState)
+  const state = snapshot.owner === owner ? snapshot : initialState
+  const version = useRef(0)
+  const failed = useRef(false)
+  const refreshing = useRef(false)
 
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
+    const current = ++version.current
+    refreshing.current = true
     try {
-      setState({
-        products: listProducts(),
-        categories: listCategories(),
-        orders: listAllOrders(),
-        loading: false,
-        error: null,
-      })
+      const [products, categories, orders, cart, statistics] = await Promise.all([
+        listProducts(),
+        listCategories(),
+        isAdmin ? listAllOrders() : isClient ? listMyOrders() : [],
+        isClient ? getCart() : initialState.cart,
+        isAdmin ? getStatistics() : initialState.statistics,
+      ])
+      if (current !== version.current) return
+      failed.current = false
+      setState({ owner, products, categories, orders, cart, statistics, loading: false, error: null })
     } catch (error) {
-      setState((current) => ({
-        ...current,
-        loading: false,
-        error: error?.message || 'The restaurant data could not be loaded.',
-      }))
+      if (current !== version.current) return
+      if (!failed.current) toast.error(error.message)
+      failed.current = true
+      setState(previous => {
+        const data = previous.owner === owner ? previous : initialState
+        return { ...data, owner, error: error.message }
+      })
+    } finally {
+      if (current === version.current) refreshing.current = false
     }
-  }, [])
+  }, [owner, isAdmin, isClient, toast])
 
   useEffect(() => {
-    // A short, deliberate delay lets the skeleton states show on first paint.
-    const timer = setTimeout(load, 320)
-    const unsubscribe = subscribe(load)
+    load()
+    const unsubscribe = subscribe(event => event === 'data' && load())
+    const refreshVisible = () => {
+      if (!document.hidden && !refreshing.current) load()
+    }
+    const timer = setInterval(refreshVisible, 5000)
+    document.addEventListener('visibilitychange', refreshVisible)
     return () => {
-      clearTimeout(timer)
+      version.current++
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refreshVisible)
       unsubscribe()
     }
   }, [load])

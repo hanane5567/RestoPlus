@@ -1,38 +1,69 @@
 # RestoPlus
 
-A complete restaurant management and online food-ordering frontend, built with **React 18**, **React Router**, **Vite**, and plain CSS. All data is simulated in the browser with a centralised service layer and `localStorage` persistence, so the full client and administrator experience works without a backend.
+Application web de commande et de gestion d’un restaurant. Le Frontend React 18 dialogue avec une API Express 5. Les comptes, les sessions, le catalogue, les paniers et les commandes résident dans SQLite.
 
----
+Le [dossier Backend](docs/BACKEND.md) contient les contrats REST, les choix techniques, la matrice BACK01–BACK16, les résultats des tests et le déroulé de soutenance. Les fonctionnalités et la liste de vérification du Frontend sont conservées ci-dessous.
 
-## Quick start
+## Démarrage sous Windows
 
-```bash
-npm install
-npm run dev
+Utiliser Node.js 24.12 ou plus récent de la branche 24, avec npm. Les commandes ont été exécutées sous PowerShell avec Node 24.19.0 et npm 11.17.0. SQLite est fourni par Node. Aucun serveur de base de données ni Docker à installer.
+
+Dans le premier terminal, depuis la racine du dépôt, installer puis initialiser la démonstration locale.
+
+```powershell
+npm.cmd ci
+npm.cmd run migrate
+npm.cmd run demo
+npm.cmd run api
 ```
 
-Open the printed local URL (by default `http://localhost:5173`).
+Dans un second terminal, à la même racine, démarrer l’interface.
 
-```bash
-npm run build     # production build
-npm run preview   # preview the production build
+```powershell
+npm.cmd run dev
 ```
 
-The first run seeds the demo restaurant automatically. Seeded data is only written when a key is missing, so orders and catalogue edits survive refresh and are never silently overwritten.
+Ouvrir [RestoPlus](http://localhost:5173) et [la santé via le proxy](http://localhost:5173/api/health). L’API écoute sur [127.0.0.1:3001](http://127.0.0.1:3001/api/health). Utiliser le même hôte pour toutes les pages du navigateur. Arrêter chaque processus avec Ctrl+C. Aux lancements suivants, seules les commandes `npm.cmd run api` et `npm.cmd run dev` sont nécessaires.
 
-### Demo credentials
+### Base de données et comptes de démonstration
 
-| Role | Email | Password |
+- `npm.cmd run migrate` applique les migrations manquantes. L’API le fait aussi au démarrage, sans vider ni réensemencer la base.
+- `npm.cmd run seed` importe uniquement les 6 catégories et 23 plats d’origine avec leurs identifiants et images. Une nouvelle exécution conserve les changements et les suppressions logiques.
+- `npm.cmd run demo` inclut le catalogue et crée les comptes fictifs manquants en développement. Les identifiants suivants sont publics et exclusivement destinés à une machine locale. Ne pas déployer la base de démonstration.
+- Les commandes sont créées par les clients. Le tableau de bord est donc vide au premier lancement. Les anciennes clés du prototype restent dans leur navigateur d’origine, sans être lues, effacées ni importées.
+- L’inscription publique crée uniquement un client. La page de connexion préremplit les identifiants de démonstration en développement. Les mots de passe de démonstration sont exclus du bundle de production.
+
+| Rôle | Email | Mot de passe local |
 | --- | --- | --- |
-| Administrator | `admin@restoplus.com` | `admin123` |
+| Administrateur | `admin@restoplus.com` | `admin123` |
 | Client | `client@restoplus.com` | `client123` |
-| Client (additional) | `sofia@restoplus.com` | `sofia123` |
+| Second client | `sofia@restoplus.com` | `sofia123` |
 
-The sign-in page also has click-to-fill demo account cards.
+### Configuration
 
-### Resetting the demo
+Le fichier `.env` est facultatif. Copier `.env.example` s’il faut personnaliser les valeurs. En son absence, le message de Node indiquant que le fichier manque est normal.
 
-Open your browser devtools, delete every `localStorage` key that starts with `restoplus.v1.`, then reload. The original seed data is recreated.
+| Variable | Valeur et effet |
+| --- | --- |
+| `NODE_ENV` | Développement par défaut, fichier `backend/data/restoplus.sqlite`. En `production`, fichier distinct `backend/data/production.sqlite`, cookie Secure et comptes de démo désactivés. |
+| `PORT` | Port API 3001, lu également par le proxy Vite. Redémarrer les deux processus après modification. |
+| `SESSION_HOURS` | Durée absolue en heures, 12 par défaut, de 60 secondes à 7 jours. |
+| `APP_ORIGIN` | Origine publique exacte sans barre finale, obligatoire en HTTPS en production. Par défaut, localhost et 127.0.0.1 sur les ports 5173, 4173 et celui de l’API en développement. |
+
+En cas de port occupé, examiner `Get-NetTCPConnection -State Listen -LocalPort 3001,5173`. Pour déplacer Vite, utiliser par exemple `npm.cmd run dev -- --port 5180` et définir `APP_ORIGIN=http://localhost:5180` dans le fichier local avant de démarrer l’API.
+
+### Tests et compilation
+
+```powershell
+npm.cmd test
+npm.cmd run test:e2e
+npm.cmd run build
+npm.cmd run preview
+```
+
+Les tests HTTP utilisent un fichier temporaire. Les tests Playwright démarrent une instance Vite sur 5188, une API sur un port libre, une base SQLite en mémoire et des profils Chrome isolés. Chrome doit être installé. Pour Edge, définir `$env:BROWSER_CHANNEL = 'msedge'` dans ce terminal. Le serveur de prévisualisation attend l’API locale et sert le build sur [localhost:4173](http://localhost:4173).
+
+Pour un déploiement, servir uniquement `dist/` derrière HTTPS avec retour vers `index.html` sur les routes React et acheminer `/api` vers l’API locale. Garder la base sur disque persistant et prévoir sa sauvegarde. L’administrateur de production doit être provisionné hors inscription publique. Aucun compte de production n’est livré.
 
 ---
 
@@ -67,11 +98,11 @@ Open your browser devtools, delete every `localStorage` key that starts with `re
 - Order detail with customer contact, item snapshots, status timeline, and only the status transitions allowed by the workflow.
 - Category CRUD with validation, icon selection, product counts, and protection against deleting categories that still contain products.
 - Product CRUD with validation, image preview, live menu-card preview, availability toggle, chef's-pick toggle, and search/category filtering.
-- Immediate propagation of catalogue and status changes to the storefront and client order views.
+- Catalogue and status changes are refreshed after writes, on return to the tab and every five seconds in visible tabs.
 
 ### Shared behaviour
 - Role-based routing: clients cannot enter `/admin`, administrators are kept out of client ordering pages, and guests are redirected to sign in with a safe return path.
-- Cross-tab synchronisation: changes made in one tab (for example an admin status update) are reflected in other tabs.
+- Tabs in one browser profile share a session. Use separate profiles to demonstrate the client and administrator simultaneously.
 - Toast feedback for success and failure, plus inline validation messages.
 - Loading skeletons, empty states, error boundaries, 404 page, and cleanup of stale cart items.
 - Fully responsive layouts at desktop, tablet, and mobile sizes with no horizontal overflow.
@@ -93,71 +124,16 @@ Open your browser devtools, delete every `localStorage` key that starts with `re
 
 ---
 
-## Project structure
+## Architecture
 
-```text
-src/
-├─ App.jsx                  # Route tree and providers
-├─ main.jsx                 # Entry point, store initialisation
-├─ components/
-│  ├─ admin/                # Dashboard widgets, chart, stat cards
-│  ├─ auth/                 # Split auth layout
-│  ├─ cart/                 # Cart line item
-│  ├─ layout/               # Public/admin shells, header, footer, logo
-│  ├─ orders/               # Order cards, totals, timeline, progress, list
-│  ├─ product/              # Product card and category filter
-│  ├─ ui/                   # Buttons, forms, modal, drawer, badges, states
-│  ├─ ErrorBoundary.jsx
-│  ├─ ProtectedRoute.jsx    # RequireRole / GuestOnly guards
-│  └─ ScrollToTop.jsx
-├─ context/                 # Auth, data, cart and toast providers
-├─ hooks/usePageTitle.js
-├─ pages/
-│  ├─ auth/                 # Login, register
-│  ├─ client/               # Cart, checkout, success, orders, profile
-│  ├─ public/               # Home, menu, product details
-│  ├─ admin/                # Dashboard, orders, categories, products
-│  └─ NotFoundPage.jsx
-├─ services/
-│  ├─ storage.js            # localStorage adapter + pub/sub
-│  ├─ database.js           # Keys, first-run seeding, re-exports
-│  ├─ seed.js               # Demo categories, products, users, orders
-│  ├─ authService.js
-│  ├─ userService.js
-│  ├─ categoryService.js
-│  ├─ productService.js
-│  ├─ cartService.js
-│  ├─ orderService.js
-│  ├─ statisticsService.js
-│  └─ errors.js             # ServiceError, money helpers, validation
-├─ styles/
-│  ├─ tokens.css            # Design tokens and fonts
-│  ├─ base.css              # Reset, utilities, container, keyframes
-│  ├─ components.css        # Reusable component styles
-│  └─ index.css             # Shell, page layouts, responsive rules
-└─ utils/                   # Formatting, status workflow, category icons
-```
+- **Présentation.** React 18, React Router 7, Vite 7 et les composants CSS existants. Les services de `src/services/` passent par `api.js`. Les contextes gèrent le chargement et invalident leurs données lors des changements de session.
+- **Métier.** `backend/server.js` démarre Express. `backend/app.js` associe routes, permissions et services. Les règles de `backend/services/` valident les demandes côté serveur. Les transitions sont partagées avec `src/utils/orderStatus.js`.
+- **Données.** `backend/db.js` encapsule SQLite, les transactions et les migrations. `backend/migrations/001.sql` définit les relations, `backend/repositories/orders.js` enregistre et reconstruit les commandes. `backend/seed.js` exécute les imports explicites depuis `backend/catalogData.js`.
+- **Qualité.** `backend/tests/api.test.js` vérifie les routes et la persistance. `backend/tests/browser.js` valide les parcours dans le navigateur.
 
----
+### Périmètre
 
-## Architecture notes
-
-- **Centralised service layer.** Pages and contexts never touch `localStorage` directly. They call services that mimic asynchronous API behaviour, return hydrated records, enforce business rules, and raise typed `ServiceError`s. Replacing the service internals with `fetch` calls is the intended path to a real backend.
-- **Single source of truth.** Every write goes through `storage.js`, which notifies subscribers. `DataContext`, `AuthContext`, and `CartContext` re-read their slices, and a `storage` event listener keeps other tabs in sync.
-- **No server authentication.** Sessions are a local user id in `localStorage`. This is deliberate for the demo and must be replaced with real server-side auth before production use.
-- **Predictable route guards.** `RequireRole` and `GuestOnly` centralise access control, including admin/client separation and redirect-after-login.
-
----
-
-## Limitations and assumptions
-
-- This is a **frontend-only demo**. There is no backend, database, payment processing, email delivery, or server-side authorization.
-- Passwords are stored in plain text inside the local demo store. Never use this approach in production.
-- Delivery is represented by contact details and order notes only; there is no GPS tracking, courier assignment, or delivery fee calculation.
-- Single restaurant only — no multi-restaurant or multi-branch support.
-- No loyalty points, discounts, promo codes, or payment methods.
-- Imagery uses remote Unsplash URLs. If a network blocks them, the `FoodImage` component shows a graceful placeholder.
-- Demo data lives in the browser, so it is per-browser and per-origin. Clearing site data resets the restaurant.
+Une seule instance locale et un seul restaurant. Les notes et coordonnées accompagnent la commande. Aucun paiement, GPS, envoi d’email ou programme de fidélité. Les photos Unsplash nécessitent un accès réseau. Le composant FoodImage d’origine affiche son état de remplacement en cas d’indisponibilité.
 
 ---
 

@@ -49,7 +49,7 @@ export function ProfilePage() {
     if (!validate()) return
     setSaving(true)
     try {
-      const updated = await updateProfile(user.id, form)
+      const updated = await updateProfile(form)
       updateUser(updated)
       toast.success('Your profile has been updated.')
     } catch (error) {

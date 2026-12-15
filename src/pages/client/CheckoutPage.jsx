@@ -79,7 +79,8 @@ export function CheckoutPage() {
     }
     setSubmitting(true)
     try {
-      const order = await createOrder(user, {
+      const order = await createOrder({
+        version: cart.version,
         phone: form.phone,
         deliveryNotes: form.deliveryNotes,
       })
